@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marco Zero | Sala de Aula</title>
+    <style>
+        /* --- PALETA E CONFIGURAÇÕES GERAIS --- */
+        :root {
+            --preto: #111111; --branco: #ffffff;
+            --cinza-claro: #f7f7f7; --cinza-medio: #d1d1d1; --cinza-escuro: #4a4a4a;
+            --verde: #10b981;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        html { scroll-behavior: smooth; }
+        body { background-color: var(--cinza-claro); color: var(--preto); line-height: 1.6; }
+
+        /* --- CABEÇALHO --- */
+        header { background-color: var(--preto); color: var(--branco); padding: 1.2rem 5%; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .logo { font-size: 1.3rem; font-weight: 900; text-transform: uppercase; letter-spacing: 2px;}
+
+        /* --- ÁREA DO CURSO --- */
+        .area-curso { display: flex; flex-direction: column; max-width: 1200px; margin: 2rem auto; padding: 0 5%; gap: 20px; }
+        .conteudo-principal { display: flex; flex-direction: column; gap: 15px; }
+        
+        .player-wrapper { width: 100%; background-color: var(--preto); border-radius: 8px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .video-container { position: relative; width: 100%; padding-bottom: 56.25%; }
+        .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+
+        .info-aula { background-color: var(--branco); padding: 20px; border-radius: 8px; border: 1px solid var(--cinza-medio); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+        .info-aula h2 { font-size: 1.4rem; color: var(--preto); }
+        
+        .btn-concluir { background-color: var(--branco); color: var(--preto); border: 2px solid var(--preto); padding: 10px 20px; border-radius: 5px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-concluir:hover { background-color: var(--cinza-claro); }
+        .btn-concluir.concluida { background-color: var(--verde); color: var(--branco); border-color: var(--verde); }
+
+        /* --- MÓDULOS E PROGRESSO --- */
+        .modulos-container { background-color: var(--branco); border-radius: 8px; border: 1px solid var(--cinza-medio); overflow: hidden; }
+        .progresso-container { padding: 15px 20px; background-color: var(--branco); border-bottom: 1px solid var(--cinza-medio); }
+        .progresso-texto { font-weight: bold; font-size: 0.9rem; margin-bottom: 8px; display: flex; justify-content: space-between; color: var(--cinza-escuro);}
+        .barra-fundo { width: 100%; height: 8px; background-color: var(--cinza-medio); border-radius: 4px; overflow: hidden; }
+        .barra-preenchimento { height: 100%; background-color: var(--verde); width: 0%; transition: width 0.5s ease-in-out; }
+
+        .modulo-titulo { background-color: var(--cinza-claro); padding: 15px 20px; font-weight: bold; border-bottom: 1px solid var(--cinza-medio); font-size: 1.1rem; }
+        .lista-aulas { list-style: none; }
+        .aula-item { padding: 15px 20px; border-bottom: 1px solid var(--cinza-claro); cursor: pointer; transition: 0.3s; display: flex; justify-content: space-between; align-items: center; }
+        .aula-item:hover { background-color: var(--preto); color: var(--branco); }
+        .aula-ativa { background-color: var(--preto); color: var(--branco); font-weight: bold; }
+        
+        .aula-info { display: flex; align-items: center; gap: 8px; }
+        .check-icon { color: var(--verde); display: none; font-weight: bold; }
+        .aula-item.feita .check-icon { display: inline; }
+        .duracao { font-size: 0.85rem; color: #888; }
+        .aula-item:hover .duracao, .aula-ativa .duracao { color: var(--cinza-medio); }
+
+        @media (min-width: 768px) {
+            .area-curso { flex-direction: row; align-items: flex-start; }
+            .conteudo-principal { flex: 2; position: sticky; top: 80px; }
+            .modulos-container { flex: 1; }
+        }
+
+        footer { background-color: var(--preto); color: var(--cinza-medio); text-align: center; padding: 2rem 5%; margin-top: 3rem; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">MARCO ZERO</div>
+    </header>
+
+    <main class="area-curso" id="curso">
+        
+        <div class="conteudo-principal">
+            <div class="player-wrapper">
+                <div class="video-container">
+                    <iframe id="video-youtube" src="https://www.youtube.com/embed/tgbNymZ7vqY" allowfullscreen></iframe>
+                </div>
+            </div>
+
+            <div class="info-aula">
+                <h2 id="titulo-video">1. A Mentalidade do Jovem Empreendedor</h2>
+                <button id="btn-marcar" class="btn-concluir" onclick="marcarComoConcluida()">Marcar como Concluída</button>
+            </div>
+        </div>
+
+        <aside class="modulos-container">
+            <div class="progresso-container">
+                <div class="progresso-texto">
+                    <span>O seu progresso</span>
+                    <span id="texto-progresso">0/4 aulas</span>
+                </div>
+                <div class="barra-fundo">
+                    <div class="barra-preenchimento" id="barra-verde"></div>
+                </div>
+            </div>
+            
+            <div class="modulo-titulo">Módulo 1: O Despertar</div>
+            <ul class="lista-aulas">
+                <li class="aula-item aula-ativa" id="aula-1" data-url="https://www.youtube.com/embed/tgbNymZ7vqY" onclick="mudarAula('aula-1', '1. A Mentalidade do Jovem Empreendedor')">
+                    <div class="aula-info"><span class="check-icon">✓</span> 1. A Mentalidade...</div> 
+                    <span class="duracao">12:45</span>
+                </li>
+                <li class="aula-item" id="aula-2" data-url="https://www.youtube.com/embed/kJQP7kiw5Fk" onclick="mudarAula('aula-2', '2. Como a Internet gera Dinheiro')">
+                    <div class="aula-info"><span class="check-icon">✓</span> 2. Como a Internet...</div> 
+                    <span class="duracao">18:20</span>
+                </li>
+            </ul>
+
+            <div class="modulo-titulo">Módulo 2: A Mão na Massa</div>
+            <ul class="lista-aulas">
+                <li class="aula-item" id="aula-3" data-url="https://www.youtube.com/embed/3JZ_D3ELwOQ" onclick="mudarAula('aula-3', '3. Tráfego Orgânico vs Pago')">
+                    <div class="aula-info"><span class="check-icon">✓</span> 3. Tráfego Orgânico...</div> 
+                    <span class="duracao">22:10</span>
+                </li>
+                <li class="aula-item" id="aula-4" data-url="https://www.youtube.com/embed/L_jWHffIx5E" onclick="mudarAula('aula-4', '4. Criando o seu primeiro produto')">
+                    <div class="aula-info"><span class="check-icon">✓</span> 4. Criando o seu...</div> 
+                    <span class="duracao">15:30</span>
+                </li>
+            </ul>
+        </aside>
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Marco Zero. Todos os direitos reservados.</p>
+    </footer>
+
+    <script>
+        let totalAulas = 4;
+        let aulasConcluidas = 0;
+        let aulaAtualId = 'aula-1';
+
+        function atualizarProgresso() {
+            aulasConcluidas = document.querySelectorAll('.aula-item.feita').length;
+            document.getElementById('texto-progresso').innerText = aulasConcluidas + "/" + totalAulas + " aulas";
+            let percentagem = (aulasConcluidas / totalAulas) * 100;
+            document.getElementById('barra-verde').style.width = percentagem + "%";
+        }
+
+        function mudarAula(idDaAula, novoTitulo) {
+            aulaAtualId = idDaAula;
+            let elementoClicado = document.getElementById(idDaAula);
+            document.getElementById('titulo-video').innerText = novoTitulo;
+            let novoVideo = elementoClicado.getAttribute('data-url');
+            document.getElementById('video-youtube').src = novoVideo;
+
+            let todasAsAulas = document.getElementsByClassName('aula-item');
+            for (let i = 0; i < todasAsAulas.length; i++) {
+                todasAsAulas[i].classList.remove('aula-ativa');
+            }
+            elementoClicado.classList.add('aula-ativa');
+
+            let btn = document.getElementById('btn-marcar');
+            if (elementoClicado.classList.contains('feita')) {
+                btn.classList.add('concluida');
+                btn.innerText = "✓ Aula Concluída";
+            } else {
+                btn.classList.remove('concluida');
+                btn.innerText = "Marcar como Concluída";
+            }
+            
+            if (window.innerWidth < 768) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function marcarComoConcluida() {
+            let aulaAtualElemento = document.getElementById(aulaAtualId);
+            let btn = document.getElementById('btn-marcar');
+
+            if (aulaAtualElemento.classList.contains('feita')) {
+                aulaAtualElemento.classList.remove('feita');
+                btn.classList.remove('concluida');
+                btn.innerText = "Marcar como Concluída";
+            } else {
+                aulaAtualElemento.classList.add('feita');
+                btn.classList.add('concluida');
+                btn.innerText = "✓ Aula Concluída";
+            }
+            atualizarProgresso();
+        }
+    </script>
+</body>
+</html>
